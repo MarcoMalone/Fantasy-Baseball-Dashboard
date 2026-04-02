@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fantasy Draft Assistant 2026</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Setup Modal -->
+    <div id="setup-modal" class="modal">
+        <div class="modal-content">
+            <h1>&#9918; Fantasy Draft Assistant 2026</h1>
+            <div class="setup-form">
+                <div class="form-group">
+                    <label>League Mode</label>
+                    <select id="setup-mode">
+                        <option value="roto">Rotisserie (5x5)</option>
+                        <option value="points">H2H Points</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Number of Teams</label>
+                    <input type="number" id="setup-teams" min="8" max="20" value="12">
+                </div>
+                <div class="form-group">
+                    <label>Your Draft Position</label>
+                    <input type="number" id="setup-position" min="1" max="20" value="1">
+                </div>
+                <div class="form-group">
+                    <label>Total Rounds</label>
+                    <input type="number" id="setup-rounds" min="15" max="30" value="23">
+                </div>
+                <button id="start-draft-btn" onclick="startDraft()">Start Draft</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Draft Header -->
+    <header id="draft-header" class="hidden">
+        <div class="header-left">
+            <div class="league-badge" id="league-badge">ROTO</div>
+            <div class="draft-status">
+                <div class="round-pick">
+                    Rd <span id="current-round">1</span> &bull; Pick <span id="current-pick">1</span>
+                    <span id="overall-pick" class="muted">(#1 overall)</span>
+                </div>
+                <div id="picks-remaining-text">
+                    <span id="picks-remaining">0</span> picks until your turn
+                </div>
+            </div>
+        </div>
+        <div id="my-turn-banner" class="hidden">
+            &#127919; YOUR PICK!
+        </div>
+        <div class="header-right">
+            <div id="next-picks-info">
+                Your next picks: <span id="upcoming-picks" class="accent"></span>
+            </div>
+            <div class="header-buttons">
+                <button id="undo-btn" class="btn-small" onclick="undoLastPick()">&#8617; Undo</button>
+                <button id="advance-btn" class="btn-primary" onclick="skipPick()">Skip Pick &#8594;</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Pick Confirmation Banner -->
+    <div id="pick-confirmation" class="pick-confirm hidden"></div>
+    <!-- Tier Alert Banner -->
+    <div id="tier-alert" class="hidden"></div>
+
+    <!-- Main Dashboard -->
+    <main id="dashboard" class="hidden">
+        <!-- Left Panel: Draft Script + My Team + Categories -->
+        <aside id="left-panel">
+            <div id="script-section">
+                <h3>&#128203; Draft Script</h3>
+                <div id="draft-script"></div>
+            </div>
+            <div id="my-team-section">
+                <h2>My Team <span id="team-count" class="muted">(0)</span></h2>
+                <div id="my-roster"></div>
+            </div>
+            <div id="category-section">
+                <h3 id="cat-header">Category Tracker</h3>
+                <div id="category-tracker"></div>
+            </div>
+        </aside>
+
+        <!-- Center: Available Players -->
+        <section id="center-panel">
+            <div id="player-controls">
+                <input type="text" id="player-search" placeholder="Search players..." oninput="renderPlayers()">
+                <div id="position-tabs"></div>
+                <div id="sort-controls">
+                    <label>Sort:</label>
+                    <select id="sort-select" onchange="renderPlayers()">
+                        <option value="value">Value</option>
+                        <option value="expertRank">Expert Rank</option>
+                        <option value="yahooRank">Yahoo Rank</option>
+                        <option value="adp">ADP</option>
+                        <option value="points">Proj Points</option>
+                        <option value="par">Pts Above Replacement</option>
+                        <option value="ppg">Points/Game</option>
+                        <option value="valueGap">Value Gap (ADP vs Pts)</option>
+                        <option value="hr">HR</option>
+                        <option value="sb">SB</option>
+                        <option value="avg">AVG</option>
+                        <option value="r">R</option>
+                        <option value="rbi">RBI</option>
+                        <option value="k_rate">K% (low first)</option>
+                    </select>
+                </div>
+            </div>
+            <div id="player-table-container">
+                <table id="player-table">
+                    <thead id="player-thead"></thead>
+                    <tbody id="player-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Right Panel: Recommendations -->
+        <aside id="right-panel">
+            <div id="recommendations-section">
+                <h2>&#127919; Best Available</h2>
+                <div id="top-recommendations"></div>
+            </div>
+            <div id="scarcity-section">
+                <h3>Position Scarcity</h3>
+                <div id="position-scarcity"></div>
+            </div>
+            <div id="needs-section">
+                <h3 id="needs-header">Category Needs</h3>
+                <div id="category-needs"></div>
+            </div>
+            <div id="notes-section">
+                <h3>&#128221; Your Notes</h3>
+                <div id="player-notes"></div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Draft Log Drawer -->
+    <div id="draft-log-toggle" class="hidden" onclick="toggleDraftLog()">&#128220; Draft Log</div>
+    <div id="draft-log" class="hidden">
+        <h3>Draft Log</h3>
+        <div id="draft-log-content"></div>
+    </div>
+
+    <!-- Draft Recap Overlay -->
+    <div id="draft-recap-overlay" class="hidden">
+        <div id="draft-recap-content">
+            <button id="close-recap" onclick="document.getElementById('draft-recap-overlay').classList.add('hidden')">&times; Close</button>
+            <div id="draft-recap-body"></div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="cbs-rankings.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
